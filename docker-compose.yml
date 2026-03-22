@@ -1,0 +1,36 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: kubeops-postgres
+    environment:
+      POSTGRES_DB: kubeops_lab
+      POSTGRES_USER: kubeops
+      POSTGRES_PASSWORD: kubeops123
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: ./backend
+    container_name: kubeops-backend
+    depends_on:
+      - postgres
+    environment:
+      APP_NAME: KubeOps Lab
+      APP_ENV: development
+      APP_DEBUG: "true"
+      POSTGRES_SERVER: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: kubeops_lab
+      POSTGRES_USER: kubeops
+      POSTGRES_PASSWORD: kubeops123
+      DATABASE_URL: postgresql://kubeops:kubeops123@postgres:5432/kubeops_lab
+    ports:
+      - "8000:8000"
+
+volumes:
+  postgres_data:
